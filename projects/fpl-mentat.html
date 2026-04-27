@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>fpl-mentat — Vikram Magal</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <script>
+    MathJax = {
+      tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+      options: { skipHtmlTags: ['script','noscript','style','textarea','pre'] }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+</head>
+<body>
+  <div class="site-wrapper">
+    <header>
+      <a href="../index.html" class="site-title">vikram</a>
+      <nav>
+        <a href="../index.html">about</a>
+        <a href="index.html" class="active">projects</a>
+	<!--<a href="../articles/index.html">articles</a>-->
+        <a href="../links.html">links</a>
+      </nav>
+    </header>
+
+    <main class="prose">
+      <div class="page-header">
+        <div class="label">// projects</div>
+        <h1>fpl-mentat</h1>
+        <div class="meta">
+          <span>04-26-2026</span>
+          <span>python, dbt, airflow, duckdb</span>
+	  <span>~10 min read</span>
+          <span><a href="https://github.com/vkrmgl/FPL-Mentat" target="_blank" rel="noopener">github</a></span>
+        </div>
+      </div>
+	<p>
+	With eight weeks of games left in the season, I was stuck in 11th place out of 31 in my first Fantasy Premier League(FPL) run. In Fantasy Soccer(<b>Football!!</b>), you get to build a team of 15 players where each week, your players score "points". A player's points are a composite metric consisting of their contributions towards a game. Goals scored, assists made, and defensive contributions are some of the methods that lead up to points, and the total sum of your players' points determine your rank in the league. So clearly I couldn't rely on my ball knowledge alone...Instead, I decided to put my data science master's degree to use. I spent the next two weeks building a data pipeline and machine learning model that could reliably tell me which players to pick until the season ended, so that I could at least finish in the top 10. Also, just in case you're curious, the name is a nod to the sci-fi novel <i>Dune</i>, where a "Mentat" is a human with computer-like analytical powers who provides valuable insights to the ruling class.	
+	</p>
+	<figure>
+		<img src="../assets/fpl-mentat/rank_1.png">
+		<figcaption>My rank vs 1st place when I started(That's a 160 point difference)</figcaption>
+	</figure>
+    
+	<p>
+	The FPL app itself does not publicly share its back-end data, however some tech savvy football enthusiast out there decided to reverse-engineer and expose it as an API for others to consume. So naturally, the first step I took was to use my favorite programming language(<b>python</b>) to ingest it. I managed the project's dependencies with <a href="https://docs.astral.sh/uv/"><b>uv</b></a>- an exceptionally fast open-source Python package manager written in Rust that has quickly replaced pip as my go-to for new projects.
+	</p>
+
+	<p>
+	Pulling player, team, and match data into pandas dataframes was easy enough, but I ran into my first problem- how should I actually persist this data? I could just dump it to multiple csv files but that probably wasn't the best approach, given that player and match data changes all the time and has to be updated every week. That's when I remembered a <a href="https://www.youtube.com/watch?v=uHm6FEb2Re4" target="_blank">YouTube video</a> I watched from this channel called Fireship that highlighted a super light and open-source OLAP database called <b>DuckDB</b>. 
+	</p>
+
+
+	<p>
+	DuckDB is an <i>Online Analytical Processing</i>(OLAP) SQL database that requires little to no setup, so using it for this project was a no-brainer. With a few tweaks to my python api ingestion script, I was able to create raw tables in duckdb that had new records inserted into them every time the script was run. Since I'm always thinking in terms of scale and edge cases, I also added a table to track every run that served as an audit log, just in case anything broke. 
+	</p>
+
+	<figure>
+		<img src="../assets/fpl-mentat/raw_tables.png">
+		<figcaption>API tables ingested into the DuckDB raw layer</figcaption>
+	</figure>
+
+	<p>
+	I now had a database with some tables, but was faced with the second problem- I had 5 different tables and they all had many columns that I couldn't make sense of, and there wasn't really any documentation for the reverse-engineered apis.	
+	</p>
+	
+	<p>
+	To actually use this data and make predictions, I had to understand each and every one of the fields actually meant, how they relate to each other, and what transformations were required to get ml ready features. This is when my academic training kicked in and I realized I had to do one of the most routine but boring tasks that most Data Engineers/Scientists dread- EDA and Data Modeling.
+	</p>
+
+	<p>
+	I used <b>Jupyter</b> notebooks to explore the data, and compared the values to data from the FPL app and match results. Through this process, I was able to pick out a few columns that would serve as useful input features for my ml model. As a result of looking under the hood, I realized that time was a key dimension in this data, which meant that it wasn't a straightforward ml prediction, but rather a time-series problem. After referencing some of my Berkeley course material, I came up with a plan to ensure that my model avoided Data Leakage.
+	</p>
+
+	<p>
+	Put simply, <i>Data Leakage</i> is a phenomenon where future data is used to predict something that happened in the past, which is practically not possible because you are using data that isn't available to you at prediction time. If not accounted for, this heavily influences model evaluation to appear as though the predictions are more accurate than they really are. To avoid this, I chose to use 3 and 5 rolling week average/sum features. For example, if I am predicting the points that Bruno Fernandes will score in week 10, I will use his average minutes played in weeks 7, 8, and 9- as well as his average minutes played in weeks 5, 6, 7, 8, and 9- as a part of the calculation. This accounts for the player's form, which is one of the many signals the model factors in as a part of its calculations. 
+	</p>
+
+	<p>
+	<i>But how do I actually go from my raw api tables in DuckDB to ml ready rolling features?</i>
+	</p>
+
+	<p>
+	This is where my new favorite data engineering tool <i>dbt</i> comes in. dbt is an open source command line tool that simplifies the ELT process and allows you to rapidly transform data to get insights. A large reason why I was motivated to take on this project(other than raising my fantasy rank) was to learn how to use dbt- initially because every Data Engineering job posting mentions it, but also because the more I learned about it, the more I was intrigued by it. 
+	</p>
+
+	<p>
+	With the help of <a href="https://docs.getdbt.com/docs/build/jinja-macros?version=1.12">jinja and dbt macros</a>, writing SQL started to feel fun again. I was quickly able to scaffold and build out-
+	<ul>
+		<li>A <b>Staging Layer</b> where only the latest records from the raw layer were selected and all fields were casted to their appropriate types</li>
+		<li>An <b>Intermediate Layer</b> where rolling features were calculating using jinja and macros</li>
+		<li>A <b>Mart Layer</b> that contained clean fact and dimension tables that were ready to be used for machine learning</li>
+	</ul>
+
+	<figure>
+		<div class="erd-zoom-wrap" id="erdZoomWrap">
+			<a href="../assets/fpl-mentat/erd_diagram_full.png" target="_blank">
+				<img src="../assets/fpl-mentat/erd_diagram.png" id="erdZoomImg">
+			</a>
+			<div class="erd-zoom-lens" id="erdZoomLens"></div>
+		</div>
+		<figcaption>ERD Diagram that I iteratively built during EDA/dbt scaffolding (hover to zoom, click to expand)</figcaption>
+	</figure>
+
+	<style>
+		.erd-zoom-wrap {
+			position: relative;
+			display: inline-block;
+			cursor: crosshair;
+		}
+		.erd-zoom-lens {
+			position: absolute;
+			width: 320px;
+			height: 320px;
+			border: 2px solid #888;
+			border-radius: 4px;
+			box-shadow: 0 4px 16px rgba(0,0,0,0.35);
+			background-color: black;
+			background-repeat: no-repeat;
+			pointer-events: none;
+			display: none;
+		}
+		.erd-zoom-wrap:hover .erd-zoom-lens {
+			display: block;
+		}
+	</style>
+
+	<script>
+		(function () {
+			const wrap = document.getElementById('erdZoomWrap');
+			const img  = document.getElementById('erdZoomImg');
+			const lens = document.getElementById('erdZoomLens');
+			const ZOOM = 5;
+			const LENS = 320;
+
+			wrap.addEventListener('mousemove', function (e) {
+				const rect = img.getBoundingClientRect();
+				const x = e.clientX - rect.left;
+				const y = e.clientY - rect.top;
+
+				const lensX = Math.max(0, Math.min(x - LENS / 2, rect.width  - LENS));
+				const lensY = Math.max(0, Math.min(y - LENS / 2, rect.height - LENS));
+
+				lens.style.left = lensX + 'px';
+				lens.style.top  = lensY + 'px';
+
+				const bgX = -(x * ZOOM - LENS / 2);
+				const bgY = -(y * ZOOM - LENS / 2);
+
+				lens.style.backgroundImage    = 'url(' + img.src + ')';
+				lens.style.backgroundSize     = (rect.width * ZOOM) + 'px ' + (rect.height * ZOOM) + 'px';
+				lens.style.backgroundPosition = bgX + 'px ' + bgY + 'px';
+			});
+		})();
+	</script>
+
+	<p>
+	With the mart layer built out, all that was left to do was to use the data to predict player points. Since the outcome variable we are solving for is a continuous numeric value, I started thinking in terms of a Regression model. The data also contained a mixture of categorical and numerical values, which pointed me towards a tree based model. After some research, I landed on <a href="https://lightgbm.readthedocs.io/en/stable/">LightGBM</a> as the baseline model, because it was tree-based, fast, and easy to implement. Calling back to the Data Leakage point, I also implemented a temporal split when splitting into train/test/validation sets rather than a random split, which would have otherwise been a cardinal sin in time-series modeling.
+	</p>
+
+	<figure>
+		<div style="text-align:center; padding: 0.75rem 0;">
+			\[ \hat{y} = \sum_{t=1}^{T} \eta \cdot h_t(x) \]
+		</div>
+		<figcaption>LightGBM prediction: weighted sum of T decision trees h<sub>t</sub>, where η is the learning rate</figcaption>
+	</figure>
+
+	<p>
+	For the model evaluation metric, I chose <a href="https://en.wikipedia.org/wiki/Mean_absolute_error" target="_blank"><i>Mean Absolute Error</i>(MAE)</a> due to its ease of interpretability and robustness to outliers. Crazy things happen in the Premier League all the time- football is a sport with an intangible element of "magic" that cannot be modeled as an input feature to a machine learning pipeline. So it was important to pick a metric that measured the magnitude of errors, without over correcting for one-off occurrences. As a manager, what matters most is that you capture the top x scoring players in the gameweek, not the raw difference between the predicted and actual points.
+	</p>
+
+	<figure>
+		<div style="text-align:center; padding: 0.75rem 0;">
+			\[ \text{MAE} = \frac{1}{n} \sum_{i=1}^{n} \left| y_i - \hat{y}_i \right| \]
+		</div>
+		<figcaption>Mean Absolute Error(MAE)</figcaption>
+	</figure>
+
+	<p>
+	With the data pipeline and baseline modeling complete, the workflow for this project at a high level looked like this-
+	</p>
+
+	<figure>
+		<img src="../assets/fpl-mentat/block_diagram.png">
+		<figcaption>Data Pipeline Diagram</figcaption>
+	</figure>
+
+	<p>
+	This process is automatically refreshed before every gameweek(based on the Premier League's schedule) using <b>Apache Airflow</b>, so that managers have access to up to date analysis before the gameweek deadlines.
+	</p>
+
+	
+	<p>
+	As of April 26th, it has been two weeks since I've been using the model's recommendations. Every week, I've had the model output who it thinks the top 5 players are for the week, and I save the full output of predicted points to a csv. The Test MAE of the model is currently sitting at 2.634, meaning that on average, the model's predictions are off by ~2 points. 
+	</p>
+
+	<p>
+	Due to budget constraints and lack of free transfers(You only get to spend a certain amount of $ on players, and are allowed one free transfer a week that you can stack), I've been unable to fully utilize the model to its potential when it comes to making player moves. However, the few moves that I did make led to a huge boost in my rank. I went from 11th → 8th place using the model's recommendations.
+	</p>
+
+	<figure>
+		<img src="../assets/fpl-mentat/rank_2.png">
+		<figcaption>My rank vs 1st place as of April 26th</figcaption>
+	</figure>
+
+	<p>
+	The recommendations were surprisingly very solid. Take this week's recommendations for example-
+	</p>
+
+	<figure>
+		<img src="../assets/fpl-mentat/recs.png">
+		<figcaption>Predicted Top 5 Players by Position for Gameweek 34</figcaption>
+	</figure>
+
+	<p>
+	<i>**Note that the Manchester United vs Brentford match has not taken place yet so the following players from the recommendations have not played yet- Senne Lammens, Caoimhin Kelleher, Bruno Fernandes, Mathias Jensen, and Igor Thiago Nascimento</i>
+	</p>
+
+	<figure>
+		<img src="../assets/fpl-mentat/actual.png">
+		<figcaption>Actual Top 5 Players by Position for Gameweek 34</figcaption>
+	</figure>
+
+	<p>
+	The model correctly predicted 9 out of 20 of the top 5 players in each position(For context, there are ~700 players in the league). Those 9 players alone would have netted 70 points if you had them on your team. What makes it even more impressive is that five of the model's picks haven't even kicked a ball yet this gameweek, meaning that the final tally for this week could climb considerably higher. 
+	</p>
+
+	<p>
+	I'm very happy with the model's recommendations so far, and with 4 weeks of play left in the season, I strongly believe that I can close the gap and rise through the ranks in my league. This project is ongoing, and I plan on adding additional features and playing around with more advanced ML models in the near future.
+	</p>
+
+	<h2>Future Work</h2>
+
+	<p>
+	I have a list of features that I would like to implement after this season comes to a close. These will greatly improve the quality of recommendations and will be interesting problems I can solve. Some of the future work I have planned includes the following-
+	<ul>
+		<li><b>Add a Snapshot layer in dbt to capture Slowly Changing Dimensions</b>: Players often change teams mid-season. Some big moves this season include Antoine Semenyo, Strand Larsen, and Adama Traore. The FPL api does not effectively capture this and it is not a straightforward task to  retroactively calculate this information. In my case, I started this project after these transfers took place so I had to manually edit the data to ensure the models were being trained accurately, however I will implement a snapshot layer in dbt so that these changes are automatically reflected.</li>
+		<li><b>Expose the mart layer to a public API to allow others to create their own models</b>: Since I have a working and scalable data pipeline, the next step to scale could be exposing the data through a public endpoint(or even python package) so that other developers or football enthusiasts like myself can create their own models or analysis.</li>
+		<li><b>Add a LLM layer that analyzes injury and news related to player availability</b>: If a player doesn't end up playing a match due to an injury in training, or some unforseen circumstance, that means that they earn 0 points. This is the biggest issue that FPL managers face when deciding who they want on their team. This really complicates the problem that models like FPL-Mentat are solving, because the only way to know if a player is going to play or not is through news articles/rumors that are released close to gameweek deadlines. One solution I have thought of is to have a LLM model scan news websites or X accounts that post injury updates, and have them calculate a percentage of each player playing in a given week. This can then be added as an additional input feature to the model.</li>
+		<li><b>Experiment with additional models and fine tuning</b>: Machine Learning projects with this sort of data that is constantly changing involve continuous iteration. The Fantasy Premier League is always adding new rules, and there is always some change you can make to squeeze more performance out of your model. I plan on experimenting with other tree-based models, as well as neural networks, with additional engineered features from other sources to see if they can add meaningful performance to the predictions.</li>
+		<li><b>Simulate n number of games with added noise</b>: Earlier in this article, I mentioned a "magic" factor in football that no ml model can capture as an input feature. While I still believe this to be true, I think that simulating 1000 instances of a match for example could effectively add noise that mimics that the real world. This is an idea I haven't fully explored, but it could potentially yield better results.</li>
+	</ul>
+	</p>
+
+    </main>
+    <footer>
+    <span>vikrammagal@outlook.com</span>
+    </footer>
+  </div>
+</body>
+</html>

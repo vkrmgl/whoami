@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>how I think about memory allocators — Vikram Magal</title>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <div class="site-wrapper">
+    <header>
+      <a href="../index.html" class="site-title">vikram</a>
+      <nav>
+        <a href="../index.html">about</a>
+        <a href="../projects/index.html">projects</a>
+        <a href="index.html" class="active">articles</a>
+        <a href="../links.html">links</a>
+      </nav>
+    </header>
+
+    <main class="prose">
+      <div class="page-header">
+        <div class="label">// articles</div>
+        <h1>how I think about memory allocators</h1>
+        <div class="meta">
+          <span>2025-04-20</span>
+          <span>~8 min read</span>
+        </div>
+      </div>
+
+      <p>
+        Memory allocators are one of those topics where the abstraction leaks
+        right through the moment you care about performance. Here's how I
+        think about the three allocator patterns I reach for most: arena,
+        stack, and pool.
+      </p>
+
+      <!-- Top-level section — open by default -->
+      <details open>
+        <summary>arena allocators</summary>
+        <div class="details-body">
+          <p>
+            An arena allocator hands out memory by bumping a single pointer
+            forward. Allocation is O(1) — a pointer increment and a bounds
+            check. Deallocation is free the entire arena at once.
+          </p>
+
+          <!-- Nested subsection -->
+          <details>
+            <summary>when to use one</summary>
+            <div class="details-body">
+              <p>
+                Arenas shine when a group of allocations share a lifetime.
+                Parsing is the canonical example: allocate AST nodes into an
+                arena, walk and transform the tree, then free the arena when
+                you're done. No individual frees needed.
+              </p>
+              <ul>
+                <li>request-scoped allocations in a server</li>
+                <li>per-frame allocations in a game loop</li>
+                <li>compiler passes over an AST</li>
+              </ul>
+            </div>
+          </details>
+
+          <details>
+            <summary>a minimal implementation</summary>
+            <div class="details-body">
+              <pre><code>struct Arena {
+    buf: Vec&lt;u8&gt;,
+    offset: usize,
+}
+
+impl Arena {
+    fn alloc(&amp;mut self, size: usize, align: usize) -&gt; *mut u8 {
+        let start = self.offset.next_multiple_of(align);
+        assert!(start + size &lt;= self.buf.len());
+        self.offset = start + size;
+        unsafe { self.buf.as_mut_ptr().add(start) }
+    }
+
+    fn reset(&amp;mut self) { self.offset = 0; }
+}</code></pre>
+              <p>
+                The key insight: <code>reset()</code> doesn't zero the buffer —
+                it just resets the offset. The old bytes are overwritten lazily
+                on the next round of allocations.
+              </p>
+            </div>
+          </details>
+        </div>
+      </details>
+
+      <details>
+        <summary>stack allocators</summary>
+        <div class="details-body">
+          <p>
+            A stack allocator is an arena with one additional capability:
+            you can save and restore a "watermark." Push a marker, allocate
+            freely, then pop back to the marker to reclaim everything allocated
+            since the push.
+          </p>
+
+          <details>
+            <summary>vs. the system stack</summary>
+            <div class="details-body">
+              <p>
+                The CPU's call stack is already a stack allocator — a stack
+                frame is pushed on call and popped on return. A manual stack
+                allocator gives you the same pattern for heap data, which is
+                useful when allocations are too large for the stack or must
+                outlive a single call frame.
+              </p>
+            </div>
+          </details>
+        </div>
+      </details>
+
+      <details>
+        <summary>pool allocators</summary>
+        <div class="details-body">
+          <p>
+            A pool allocator manages fixed-size slots. Allocation pulls a slot
+            off a free list; deallocation pushes it back. No fragmentation
+            because every slot is the same size.
+          </p>
+
+          <details>
+            <summary>the free list trick</summary>
+            <div class="details-body">
+              <p>
+                The elegant part: free slots store the pointer to the next
+                free slot <em>inside the slot itself</em>. The free list costs
+                zero extra memory.
+              </p>
+              <pre><code>union Slot&lt;T&gt; {
+    value: ManuallyDrop&lt;T&gt;,
+    next: Option&lt;NonNull&lt;Slot&lt;T&gt;&gt;&gt;,
+}</code></pre>
+            </div>
+          </details>
+
+          <details>
+            <summary>when pools beat arenas</summary>
+            <div class="details-body">
+              <p>
+                When objects have <em>independent</em> lifetimes. Particles in
+                a simulation, entities in an ECS, connections in a pool —
+                any time you're frequently allocating and freeing individual
+                objects of the same type.
+              </p>
+            </div>
+          </details>
+        </div>
+      </details>
+
+      <details>
+        <summary>choosing between them</summary>
+        <div class="details-body">
+          <p>A rough heuristic:</p>
+          <ul>
+            <li>Shared lifetime, mixed sizes → <strong>arena</strong></li>
+            <li>Scoped lifetime with sub-scopes → <strong>stack</strong></li>
+            <li>Independent lifetimes, uniform size → <strong>pool</strong></li>
+            <li>Everything else → system allocator (and profile before optimizing)</li>
+          </ul>
+        </div>
+      </details>
+    </main>
+
+    <footer>
+      <span>vikrammagal99@gmail.com</span>
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,356 @@
+:root {
+  --bg: #0f0f0f;
+  --bg-card: #161616;
+  --border: #2a2a2a;
+  --text: #d4d4d4;
+  --text-muted: #666;
+  --accent: #4ec9b0;
+  --accent-dim: #2a6b62;
+  --link: #9cdcfe;
+  --heading: #f0f0f0;
+  --tag-bg: #1e2a29;
+  --tag-text: #4ec9b0;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 15px;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', 'Consolas', monospace;
+  line-height: 1.7;
+  min-height: 100vh;
+}
+
+/* ── Layout ── */
+
+.site-wrapper {
+  max-width: 740px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+/* ── Header / Nav ── */
+
+header {
+  padding: 2rem 0 1.5rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 3rem;
+}
+
+.site-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--accent);
+  text-decoration: none;
+  letter-spacing: 0.02em;
+}
+
+.site-title::before { content: '~/'; color: var(--text-muted); }
+
+nav {
+  display: flex;
+  gap: 1.5rem;
+  margin-top: 1rem;
+  flex-wrap: wrap;
+}
+
+nav a {
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 0.85rem;
+  transition: color 0.15s;
+}
+
+nav a:hover,
+nav a.active {
+  color: var(--accent);
+}
+
+nav a.active::before { content: '> '; }
+
+/* ── Footer ── */
+
+footer {
+  border-top: 1px solid var(--border);
+  margin-top: 4rem;
+  padding: 1.5rem 0 2rem;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+/* ── Typography ── */
+
+h1, h2, h3, h4 {
+  color: var(--heading);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+h1 { font-size: 1.4rem; margin-bottom: 0.75rem; }
+h2 { font-size: 1.1rem; margin: 2rem 0 0.6rem; }
+h3 { font-size: 0.95rem; margin: 1.5rem 0 0.5rem; }
+
+p { margin-bottom: 1rem; }
+
+a {
+  color: var(--link);
+  text-decoration: none;
+}
+
+a:hover { text-decoration: underline; }
+
+code {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 0.1em 0.35em;
+  font-size: 0.88em;
+  color: var(--accent);
+}
+
+pre {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1rem 1.2rem;
+  overflow-x: auto;
+  margin: 1.2rem 0;
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+pre code {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--text);
+}
+
+ul, ol {
+  padding-left: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+li { margin-bottom: 0.25rem; }
+
+hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 2rem 0;
+}
+
+/* ── Page header ── */
+
+.page-header {
+  margin-bottom: 2.5rem;
+}
+
+.page-header .label {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  margin-bottom: 0.4rem;
+}
+
+.page-header h1 { margin-bottom: 0.4rem; }
+
+.page-header .desc {
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+
+/* ── Tag / badge ── */
+
+.tag {
+  display: inline-block;
+  background: var(--tag-bg);
+  color: var(--tag-text);
+  font-size: 0.72rem;
+  padding: 0.15em 0.55em;
+  border-radius: 3px;
+  border: 1px solid var(--accent-dim);
+  margin-right: 0.35rem;
+  margin-bottom: 0.25rem;
+}
+
+/* ── Card list (projects / articles index) ── */
+
+.item-list {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.item-list li {
+  margin: 0;
+}
+
+.item-card {
+  display: block;
+  padding: 1rem 1.1rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.15s;
+  margin-bottom: 0.6rem;
+}
+
+.item-card:hover {
+  border-color: var(--accent-dim);
+  text-decoration: none;
+}
+
+.item-card .title {
+  color: var(--heading);
+  font-size: 0.95rem;
+  font-weight: 700;
+  display: block;
+  margin-bottom: 0.25rem;
+}
+
+.item-card .meta {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-bottom: 0.4rem;
+}
+
+.item-card .excerpt {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+/* ── Nested sections (details/summary) ── */
+
+details {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  margin: 1rem 0;
+  background: var(--bg-card);
+}
+
+details[open] {
+  border-color: var(--accent-dim);
+}
+
+summary {
+  padding: 0.7rem 1rem;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--heading);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  user-select: none;
+}
+
+summary::-webkit-details-marker { display: none; }
+
+summary::before {
+  content: '▶';
+  color: var(--accent);
+  font-size: 0.65rem;
+  transition: transform 0.15s;
+  flex-shrink: 0;
+}
+
+details[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+.details-body {
+  padding: 0 1rem 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.details-body > *:first-child { margin-top: 0.75rem; }
+
+/* ── Article / project prose ── */
+
+.prose figure {
+  margin: 1.5rem 0;
+}
+
+.prose img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+
+.prose figcaption {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  text-align: center;
+  margin-top: 0.4rem;
+}
+
+.prose h2 { border-bottom: 1px solid var(--border); padding-bottom: 0.3rem; }
+
+.prose .meta {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  margin-bottom: 2rem;
+  display: flex;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.prose .meta span::before { content: '// '; }
+
+/* ── About page ── */
+
+.about-prompt::before {
+  content: '$ ';
+  color: var(--accent);
+}
+
+.about-prompt {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  margin-bottom: 2rem;
+}
+
+/* ── Links page ── */
+
+.link-group { margin-bottom: 2rem; }
+
+.link-group h2 { margin-top: 0; margin-bottom: 0.75rem; }
+
+.link-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.88rem;
+}
+
+.link-row:last-child { border-bottom: none; }
+
+.link-row .link-label {
+  color: var(--text-muted);
+  min-width: 9rem;
+  font-size: 0.78rem;
+}
+
+/* ── Responsive ── */
+
+@media (max-width: 500px) {
+  nav { gap: 1rem; }
+  .link-row { flex-direction: column; gap: 0.15rem; }
+  .link-row .link-label { min-width: unset; }
+}
