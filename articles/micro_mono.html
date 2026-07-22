@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monoliths vs Microservices: Which is better(for you)? — Vikram Magal</title>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <div class="site-wrapper">
+    <header>
+      <a href="../index.html" class="site-title">vikram</a>
+      <nav>
+        <a href="../index.html">about</a>
+        <a href="../projects/index.html">projects</a>
+        <a href="index.html" class="active">articles</a>
+        <a href="../links.html">links</a>
+        <a href="../reading.html">reading</a>
+      </nav>
+    </header>
+
+    <main class="prose">
+      <div class="page-header">
+        <div class="label">/articles</div>
+        <h1>Monoliths vs Microservices: Which is better(for you)?</h1>
+        <div class="meta">
+          <span>2026-07-22</span>
+          <span>~8 min read</span>
+        </div>
+      </div>
+
+
+	<p>
+	<b>Microservices</b> and <b>Monoliths</b> are two distinct architectural patterns that one can choose to implement when developing a software application. You pick either one or the other, and your choice cascades into consequences relating to costs, complexity, and availability. It is therefore imperative that you consider the tradeoffs that come with this decision when building an app or service, which is exactly what this article aims to summarize at a high level.
+      	</p>
+
+	<figure>
+		<img src="../assets/articles/micro_mono/vsdiagram.png">
+		<figcaption>Microservices vs Monoliths</figcaption>
+	</figure>
+    
+	
+	<h2>So, what is a Monolith?</h2>
+
+	<p> A Monolith consists of a framework where a single codebase executes multiple business functions. All software and functionality is kept in one central location and a single system rules all of the components in it.
+	</p>
+
+      	<p>
+	Monoliths are easier to grasp than Microservices since they are most common in day to day small-scale software development, and if you've done any sort of programming, you've probably already implemented a Monolith.
+      	</p>
+
+	<p>
+	My Machine Learning Data Pipeline project <a href='../projects/fpl-mentat.html' target='_blank'>FPL-Mentat</a> is a good example of a Monolith. The project predicted the players who would score the highest amount of points in a given week in Fantasy Soccer. The pipeline included ingesting data from a source API, transforming it, training a model, and predicting points. Despite using multiple tools like Python, Airflow, and dbt, there wasn't a clear separation of context between ingestion, transformation, or modeling, and the codebase all pointed towards one single DuckDB database.
+	</p>
+
+	<p>
+	This type of architecture is usually a good fit for solo projects, sequential data pipelines, and small standalone tools.
+	</p>
+
+	<h2>What is a Microservice then?</h2>
+      	
+	<p>
+	Microservices decompose an application into multiple independent but loosely-coupled services that are separated by <a href='https://martinfowler.com/bliki/BoundedContext.html' target='_blank'>bounded contexts</a>. 
+	</p>
+
+	<p>For example, in a PC game like League of Legends where you can buy skins for different characters(champions), buying the virtual currency(riot points) required for the in-game purchase involves several individual processes- redirecting to a checkout page with a payment form, billing the user's credit card, sending a confirmation to the user, and crediting virtual funds on their account. This seemingly simple workflow is broken down into many steps involving vastly different applications that serve different purposes. I'm completely speculating on the workflow/tool stack here, but to illustrate the point, it could look something like this-</p>
+	<ul>
+		<li>An API Gateway receives the purchase request, verifies the player's credentials and routes it to the respective internal service. Tools like AWS API Gateway could be used here</li>
+		<li>A Payment Service delegates the credit card info to a third-party app like Stripe that records a transaction ID and dollar amount in its own database after the charge is confirmed</li>
+		<li>A Wallet Service credits the purchased riot points to the user's account by appending a record to a transaction ledger, making the balance available, likely stored in a relational database like PostgreSQL</li>
+		<li>A Notification Service picks up a purchase event from a messaging queue like Kafka and sends a confirmation email to the user</li>
+		<li>An Inventory Service updates the player's in-game skins list so that the new skin can be equipped, probably something fast like Redis</li>
+	</ul>
+	
+	<h2>When to choose a Monolith</h2>
+	<p>
+	Monoliths are very viable when you have small scope and are working on a broad problem that isn't well-defined. In general, the following rules would probably apply:
+	</p>
+	<ul>
+		<li>Your team is small, roughly a dozen engineers or fewer</li>
+		<li>You need to move fast and deploy quickly</li>
+		<li>The problem domain isn't well understood just yet and decision boundaries aren't clear as a result</li>
+		<li>You want to avoid complexity</li>
+	</ul>
+
+	<h2>When to choose a Microservice</h2>
+	<p>
+	Microservices are widely used in large scale operations. Most applications you use on the internet like Netflix, Uber, Doordash, etc. are Microservices. Consequently, they have really complex architectures and are harder to implement. The following might describe you if you need to implement a microservice:
+	</p>
+	<ul>
+		<li>You have a clear idea of what problem you are trying to solve and you have clearly defined multiple services that you would like to use to solve them.</li>
+		<li>Your team is made up of multiple sub-teams with clear and distinct functions</li> 
+		<li>You want your application to have high availability with zero downtime</li>
+		<li>Different parts of your business have different traffic demands</li>
+
+	</ul>
+
+	<h2>The Takeaway</h2>
+	<p>
+	I hope this short article was able to give you a surface level understanding of Microservices and Monoliths, while highlighting some of the differences between the two. You will find that these two architectures get increasingly more complex(especially Microservices) the more that you learn about them. 
+	</p>
+	<p>If anything, the main thing I hope you take away from reading this is that you need to put deep intentional thought into the architecture of your applications by considering the tradeoffs between complexity, availability, and separation of functions, because they will have compounding downstream effects in the future.
+	</p>
+
+	<footer>
+	<h2> References </h2>
+	<ul>
+		<li><a href='https://plainoldobjects.com/2017/01/18/navigating-the-microservice-architecture-pattern-language-part-1/' target='_blank'>Navigating the microservice architecture pattern language - Chris Richardson</a></li>
+		<li><a href='https://martinfowler.com/bliki/BoundedContext.html' target='_blank'>Bounded Context - Martin Fowler</a></li>
+		<li><a href='https://medium.com/code-thoughts/representing-entities-in-micro-services-b8aad8e7b835' target='_blank'>Representing entities in (micro)services - Marcos Vinicius Silva</a></li>
+		<li><a href='http://ibm.com/think/topics/monolithic-architecture' target='_blank'>What is monolithic architecture?</a></li>
+	</ul>
+	</footer>
+      </main>
+
+    <footer>
+      <span>vikrammagal99@gmail.com</span>
+    </footer>
+  </div>
+</body>
+</html>

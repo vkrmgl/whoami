@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reading — Vikram Magal</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="site-wrapper">
+    <header>
+      <a href="index.html" class="site-title">vikram</a>
+      <nav>
+        <a href="index.html">about</a>
+        <a href="projects/index.html">projects</a>
+        <a href="articles/index.html">articles</a>
+        <a href="links.html">links</a>
+        <a href="reading.html" class="active">reading</a>
+      </nav>
+    </header>
+
+    <main>
+      <div class="page-header">
+        <div class="label">/reading</div>
+        <h1>bookshelf</h1>
+        <p class="desc">Hover and move your mouse left/right to scroll. Wheel also works.</p>
+      </div>
+
+      <section class="carousel-section">
+        <h2>currently reading</h2>
+        <div class="carousel-outer">
+          <div class="carousel-track">
+            <div class="book-card">
+              <img class="book-cover"
+                   src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1654271050i/61218623._SY300_.jpg"
+                   alt="Fundamentals of Data Engineering cover">
+              <div class="book-caption">
+                <span class="book-title">Fundamentals of Data Engineering</span>
+                <span class="book-author">Joe Reis</span>
+              </div>
+            </div>
+            <div class="book-card">
+              <img class="book-cover"
+                   src="https://m.media-amazon.com/images/I/91V4hG5qhqL._AC_UF1000,1000_QL80_.jpg"
+                   alt="Courage cover">
+              <div class="book-caption">
+                <span class="book-title">Courage</span>
+                <span class="book-author">Osho</span>
+              </div>
+            </div>
+            <div class="book-card">
+              <img class="book-cover"
+                   src="https://m.media-amazon.com/images/I/81Ua99CURsL._AC_UF1000,1000_QL80_.jpg"
+                   alt="Dune cover">
+              <div class="book-caption">
+                <span class="book-title">Dune</span>
+                <span class="book-author">Frank Herbert</span>
+              </div>
+            </div>
+            <div class="book-card">
+              <img class="book-cover"
+                   src="https://m.media-amazon.com/images/I/61Xt0FMZ2jL._AC_UF1000,1000_QL80_.jpg"
+                   alt="Deep Learning with Python cover">
+              <div class="book-caption">
+                <span class="book-title">Deep Learning with Python</span>
+                <span class="book-author">François Chollet</span>
+              </div>
+            </div>
+            <div class="book-card">
+              <img class="book-cover"
+                   src="https://m.media-amazon.com/images/I/91vhwgUQy6L._SL1500_.jpg"
+                   alt="Nicomachean Ethics cover">
+              <div class="book-caption">
+                <span class="book-title">Nicomachean Ethics</span>
+                <span class="book-author">Aristotle</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="carousel-hint">← hover left/right to rotate · scroll wheel also works →</p>
+      </section>
+
+      <section class="carousel-section">
+        <h2>have read</h2>
+        <div class="carousel-outer">
+          <div class="carousel-track">
+            <div class="book-card">
+              <img class="book-cover"
+                   src="https://m.media-amazon.com/images/I/71IRc0iDn7L._UF1000,1000_QL80_.jpg"
+                   alt="Sun and Steel cover">
+              <div class="book-caption">
+                <span class="book-title">Sun and Steel</span>
+                <span class="book-author">Yukio Mishima</span>
+              </div>
+            </div>
+            <div class="book-card">
+              <img class="book-cover"
+                   src="https://m.media-amazon.com/images/I/61hKIP5eo-L._AC_UF1000,1000_QL80_.jpg"
+                   alt="Notes from Underground cover">
+              <div class="book-caption">
+                <span class="book-title">Notes from Underground</span>
+                <span class="book-author">Fyodor Dostoevsky</span>
+              </div>
+            </div>
+            <div class="book-card">
+              <img class="book-cover"
+                   src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1738704267i/49552._SY300_.jpg"
+                   alt="The Stranger cover">
+              <div class="book-caption">
+                <span class="book-title">The Stranger</span>
+                <span class="book-author">Albert Camus</span>
+              </div>
+            </div>
+            <div class="book-card">
+              <img class="book-cover"
+                   src="https://m.media-amazon.com/images/S/compressed.photo.goodreads.com/books/1689947880i/6708.jpg"
+                   alt="The Power of Now cover">
+              <div class="book-caption">
+                <span class="book-title">The Power of Now</span>
+                <span class="book-author">Eckhart Tolle</span>
+              </div>
+            </div>
+            <div class="book-card">
+              <img class="book-cover"
+                   src="https://m.media-amazon.com/images/I/71QsCY9JZ9L._AC_UF1000,1000_QL80_.jpg"
+                   alt="Wool cover">
+              <div class="book-caption">
+                <span class="book-title">Wool</span>
+                <span class="book-author">Hugh Howey</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="carousel-hint">← hover left/right to rotate · scroll wheel also works →</p>
+      </section>
+    </main>
+
+    <footer>
+      <span>vikrammagal@outlook.com</span>
+    </footer>
+  </div>
+
+  <script>
+    class BookCarousel {
+      constructor(el) {
+        this.el = el;
+        this.track = el.querySelector('.carousel-track');
+
+        // Clone all cards for seamless infinite loop
+        [...this.track.children].forEach(child => {
+          const clone = child.cloneNode(true);
+          clone.setAttribute('aria-hidden', 'true');
+          this.track.appendChild(clone);
+        });
+
+        this.pos = 0;
+        this.hovered = false;
+        this.mouseRatio = 0.5;
+
+        el.addEventListener('mouseenter', () => { this.hovered = true; });
+        el.addEventListener('mouseleave', () => {
+          this.hovered = false;
+          this.mouseRatio = 0.5;
+        });
+        el.addEventListener('mousemove', e => {
+          const r = el.getBoundingClientRect();
+          this.mouseRatio = (e.clientX - r.left) / r.width;
+        });
+        el.addEventListener('wheel', e => {
+          e.preventDefault();
+          const hw = this._halfWidth();
+          if (hw > 0) {
+            this.pos = ((this.pos + e.deltaY * 0.55) % hw + hw) % hw;
+          }
+        }, { passive: false });
+
+        requestAnimationFrame(this._tick.bind(this));
+      }
+
+      _halfWidth() {
+        return this.track.scrollWidth / 2;
+      }
+
+      _tick() {
+        const hw = this._halfWidth();
+        if (hw > 0) {
+          if (this.hovered) {
+            // Left half = scroll backward, right half = scroll forward
+            const speed = (this.mouseRatio - 0.5) * 5;
+            this.pos += speed;
+            this.pos = ((this.pos % hw) + hw) % hw;
+          }
+          this.track.style.transform = `translateX(${-this.pos}px)`;
+        }
+        requestAnimationFrame(this._tick.bind(this));
+      }
+    }
+
+    document.querySelectorAll('.carousel-outer').forEach(el => new BookCarousel(el));
+  </script>
+</body>
+</html>
