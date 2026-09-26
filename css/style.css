@@ -1,15 +1,15 @@
 :root {
   --bg: #0f0f0f;
-  --bg-card: #161616;
-  --border: #2a2a2a;
+  --bg-card: #1e2126;
+  --border: #2b3e46;
   --text: #d4d4d4;
-  --text-muted: #666;
-  --accent: #4ec9b0;
-  --accent-dim: #2a6b62;
-  --link: #9cdcfe;
+  --text-muted: #7a7a7a;
+  --accent: #6b9a7a;
+  --accent-dim: #4c6b5a;
+  --link: #d2691e;
   --heading: #f0f0f0;
-  --tag-bg: #1e2a29;
-  --tag-text: #4ec9b0;
+  --tag-bg: #2b3e46;
+  --tag-text: #6b9a7a;
 }
 
 * {
@@ -300,6 +300,31 @@ details[open] > summary::before {
 
 .prose h2 { padding-bottom: 0.3rem; }
 
+.toc {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg-card);
+  padding: 1rem 1.5rem;
+  margin: 1.5rem 0;
+}
+
+.toc h2 {
+  margin-top: 0;
+  margin-bottom: 0.75rem;
+  font-size: 1.1rem;
+}
+
+.toc ol {
+  margin: 0;
+  padding-left: 3.75rem;
+}
+
+.toc li { margin-bottom: 0.35rem; }
+
+.toc a { color: var(--text); }
+
+.toc a:hover { color: var(--accent); }
+
 .prose .meta {
   color: var(--text-muted);
   font-size: 0.8rem;
@@ -439,7 +464,7 @@ main > h2::before {
 }
 
 .book-card:hover .book-cover {
-  box-shadow: 0 8px 32px rgba(78, 201, 176, 0.22), 0 4px 16px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 8px 32px rgba(107, 154, 122, 0.25), 0 4px 16px rgba(0, 0, 0, 0.5);
 }
 
 .book-caption {
